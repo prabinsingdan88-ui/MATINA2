@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATINA CAFE & RESTRO - Restaurant Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #2c3e50 0%, #4a6491 100%);
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 42px;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .logo-subtitle {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 50px;
+            background: #FF6B6B;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .content-area {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            min-height: 80vh;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 25px;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .main-content {
+            padding: 25px;
+            background: white;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tables Grid */
+        .tables-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid #dee2e6;
+            position: relative;
+        }
+
+        .table-card.occupied {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .table-card.available {
+            border-color: #51cf66;
+            background: #ebfbee;
+        }
+
+        .table-card.reserved {
+            border-color: #ffd43b;
+            background: #fff9db;
+        }
+
+        .table-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .table-status {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .status-available { background: #51cf66; }
+        .status-occupied { background: #ff6b6b; }
+        .status-reserved { background: #ffd43b; color: #333; }
+
+        /* Menu Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: #4dabf7;
+        }
+
+        .menu-item-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .menu-item-price {
+            color: #ff6b6b;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .menu-item-price::before {
+            content: "NPR ";
+        }
+
+        /* Order Display */
+        .order-display {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .order-item:last-child {
+            border-bottom: none;
+        }
+
+        .kitchen-alert {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            animation: pulse 2s infinite;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+        }
+
+        .card-title {
+            font-size: 18px;
+            color: #495057;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .positive { color: #51cf66; }
+        .negative { color: #ff6b6b; }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #4dabf7;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            background: #4dabf7;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #339af0;
+        }
+
+        .btn-success {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #40c057;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 30px;
+            cursor: pointer;
+            color: #868e96;
+        }
+
+        /* History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .history-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .history-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Stock Indicators */
+        .stock-bar {
+            height: 10px;
+            background: #dee2e6;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .stock-fill {
+            height: 100%;
+            background: #51cf66;
+            transition: width 0.3s ease;
+        }
+
+        .stock-low { background: #ffd43b; }
+        .stock-critical { background: #ff6b6b; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .nav-buttons {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .tables-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div>
+                <div class="logo">MATINA CAFE & RESTRO</div>
+                <div class="logo-subtitle">Restaurant Management System</div>
+            </div>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="showScreen('waiter')">Waiter</button>
+                <button class="nav-btn" onclick="showScreen('kitchen')">Kitchen</button>
+                <button class="nav-btn" onclick="showScreen('admin')">Admin</button>
+                <button class="nav-btn" onclick="showScreen('reports')">Reports</button>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <div class="sidebar">
+                <div id="waiter-sidebar" class="screen active">
+                    <h3>Tables (1-50)</h3>
+                    <div class="tables-grid" id="tables-grid">
+                        <!-- Tables will be generated here -->
+                    </div>
+                </div>
+                
+                <div id="admin-sidebar" class="screen">
+                    <h3>Quick Actions</h3>
+                    <button class="btn btn-primary w-100" onclick="showModal('settle-bill')">Settle Bill</button>
+                    <button class="btn btn-success w-100" onclick="showModal('add-stock')">Add Stock</button>
+                    <button class="btn w-100" onclick="showModal('add-expense')">Add Expense</button>
+                    <button class="btn w-100" onclick="showModal('due-holders')">Due Holders</button>
+                    <button class="btn w-100" onclick="showModal('special-order')">Special Order</button>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <!-- Waiter Screen -->
+                <div id="waiter-screen" class="screen active">
+                    <h2>Take Orders</h2>
+                    <div class="form-group">
+                        <label>Select Table: <span id="selected-table">None</span></label>
+                        <button class="btn btn-danger" onclick="clearTableSelection()">Clear</button>
+                    </div>
+                    
+                    <div class="menu-grid" id="menu-grid">
+                        <!-- Menu items will be generated here -->
+                    </div>
+                    
+                    <div class="order-display">
+                        <h3>Current Order</h3>
+                        <div id="current-order"></div>
+                        <div id="order-total"></div>
+                        <button class="btn btn-success" onclick="sendToKitchen()">Send to Kitchen</button>
+                        <button class="btn" onclick="showModal('modify-order')">Modify Order</button>
+                    </div>
+                </div>
+                
+                <!-- Kitchen Screen -->
+                <div id="kitchen-screen" class="screen">
+                    <h2>Kitchen Display</h2>
+                    <div class="kitchen-alert" id="kitchen-alert">
+                        🔊 NEW ORDER ALERT! 🔊
+                    </div>
+                    <div id="kitchen-orders">
+                        <!-- Kitchen orders will appear here -->
+                    </div>
+                </div>
+                
+                <!-- Admin Screen -->
+                <div id="admin-screen" class="screen">
+                    <h2>Admin Dashboard</h2>
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="card-title">Today's Sales</div>
+                            <div class="card-value" id="today-sales">NPR 0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="card-title">Active Tables</div>
+                            <div class="card-value" id="active-tables">0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="card-title">Stock Value</div>
+                            <div class="card-value" id="stock-value">NPR 0</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="card-title">Pending Dues</div>
+                            <div class="card-value negative" id="pending-dues">NPR 0</div>
+                        </div>
+                    </div>
+                    
+                    <h3>Live Tables</h3>
+                    <div class="tables-grid" id="admin-tables-grid">
+                        <!-- Admin tables view -->
+                    </div>
+                </div>
+                
+                <!-- Reports Screen -->
+                <div id="reports-screen" class="screen">
+                    <h2>Sales & Reports</h2>
+                    <div class="form-group">
+                        <select class="form-control" id="report-period" onchange="loadReports()">
+                            <option value="daily">Daily Report</option>
+                            <option value="yesterday">Yesterday's Report</option>
+                            <option value="monthly">Monthly Report</option>
+                            <option value="yearly">Yearly Report</option>
+                        </select>
+                    </div>
+                    
+                    <div id="reports-content">
+                        <!-- Reports will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals -->
+    <div id="settle-bill-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Settle Bill</h3>
+                <button class="close-modal" onclick="hideModal('settle-bill')">×</button>
+            </div>
+            <div class="form-group">
+                <label>Table Number</label>
+                <select class="form-control" id="settle-table">
+                    <!-- Options will be populated -->
+                </select>
+            </div>
+            <div id="bill-details"></div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button class="btn" onclick="addPayment('cash')">Cash</button>
+                    <button class="btn" onclick="addPayment('card')">Card</button>
+                    <button class="btn" onclick="addPayment('fonepay')">FonePay</button>
+                    <button class="btn" onclick="addPayment('credit')">Credit</button>
+                </div>
+            </div>
+            <div id="payment-breakdown"></div>
+            <button class="btn btn-success w-100" onclick="finalizeSettlement()">Finalize Settlement</button>
+        </div>
+    </div>
+    
+    <!-- More modals would be here for other functions -->
+    
+    <script>
+        // Initialize localStorage with sample data if empty
+        function initializeData() {
+            if (!localStorage.getItem('restaurantData')) {
+                const initialData = {
+                    tables: Array.from({length: 50}, (_, i) => ({
+                        number: i + 1,
+                        status: 'available',
+                        order: [],
+                        total: 0,
+                        startTime: null
+                    })),
+                    menu: [
+                        {id: 1, name: 'Momo', price: 250, category: 'Appetizer', stock: 100},
+                        {id: 2, name: 'Chow Mein', price: 300, category: 'Main Course', stock: 50},
+                        {id: 3, name: 'Pizza', price: 550, category: 'Main Course', stock: 30},
+                        {id: 4, name: 'Burger', price: 350, category: 'Fast Food', stock: 40},
+                        {id: 5, name: 'Coffee', price: 150, category: 'Beverage', stock: 200},
+                        {id: 6, name: 'Tea', price: 100, category: 'Beverage', stock: 150},
+                        {id: 7, name: 'Soft Drinks', price: 120, category: 'Beverage', stock: 100}
+                    ],
+                    orders: [],
+                    sales: [],
+                    dueHolders: [],
+                    stockItems: [
+                        {id: 1, name: 'Flour', quantity: 100, unit: 'kg', minLevel: 20},
+                        {id: 2, name: 'Rice', quantity: 200, unit: 'kg', minLevel: 50},
+                        {id: 3, name: 'Chicken', quantity: 50, unit: 'kg', minLevel: 10}
+                    ],
+                    expenses: [],
+                    dailyBalances: {},
+                    settings: {currency: 'NPR'}
+                };
+                localStorage.setItem('restaurantData', JSON.stringify(initialData));
+            }
+        }
+
+        // Get data from localStorage
+        function getData() {
+            return JSON.parse(localStorage.getItem('restaurantData'));
+        }
+
+        // Save data to localStorage
+        function saveData(data) {
+            localStorage.setItem('restaurantData', JSON.stringify(data));
+        }
+
+        // Navigation functions
+        function showScreen(screenName) {
+            // Hide all screens
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // Show selected screen
+            document.getElementById(`${screenName}-screen`).classList.add('active');
+            document.getElementById(`${screenName}-sidebar`).classList.add('active');
+            
+            // Refresh screen data
+            switch(screenName) {
+                case 'waiter':
+                    loadTables();
+                    loadMenu();
+                    break;
+                case 'kitchen':
+                    loadKitchenOrders();
+                    break;
+                case 'admin':
+                    loadAdminDashboard();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+            }
+        }
+
+        // Table management
+        function loadTables() {
+            const data = getData();
+            const tablesGrid = document.getElementById('tables-grid');
+            tablesGrid.innerHTML = '';
+            
+            data.tables.forEach(table => {
+                const tableCard = document.createElement('div');
+                tableCard.className = `table-card ${table.status}`;
+                tableCard.innerHTML = `
+                    <div class="table-number">${table.number}</div>
+                    <div class="table-status status-${table.status}">${table.status}</div>
+                    ${table.status === 'occupied' ? `<div>NPR ${table.total}</div>` : ''}
+                `;
+                tableCard.onclick = () => selectTable(table.number);
+                tablesGrid.appendChild(tableCard);
+            });
+        }
+
+        let selectedTable = null;
+
+        function selectTable(tableNumber) {
+            selectedTable = tableNumber;
+            document.getElementById('selected-table').textContent = tableNumber;
+            loadCurrentOrder();
+        }
+
+        function clearTableSelection() {
+            selectedTable = null;
+            document.getElementById('selected-table').textContent = 'None';
+            document.getElementById('current-order').innerHTML = '';
+            document.getElementById('order-total').innerHTML = '';
+        }
+
+        // Menu management
+        function loadMenu() {
+            const data = getData();
+            const menuGrid = document.getElementById('menu-grid');
+            menuGrid.innerHTML = '';
+            
+            data.menu.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <div class="menu-item-name">${item.name}</div>
+                    <div class="menu-item-price">${item.price}</div>
+                    <div class="stock-bar">
+                        <div class="stock-fill ${item.stock < 10 ? 'stock-critical' : item.stock < 30 ? 'stock-low' : ''}" 
+                             style="width: ${Math.min(100, (item.stock / 100) * 100)}%"></div>
+                    </div>
+                `;
+                menuItem.onclick = () => addToOrder(item);
+                menuGrid.appendChild(menuItem);
+            });
+        }
+
+        let currentOrder = [];
+
+        function addToOrder(item) {
+            if (!selectedTable) {
+                alert('Please select a table first!');
+                return;
+            }
+            
+            const existingItem = currentOrder.find(i => i.id === item.id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                currentOrder.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+            loadCurrentOrder();
+        }
+
+        function loadCurrentOrder() {
+            const orderDisplay = document.getElementById('current-order');
+            const totalDisplay = document.getElementById('order-total');
+            
+            if (currentOrder.length === 0) {
+                orderDisplay.innerHTML = '<p>No items in order</p>';
+                totalDisplay.innerHTML = '';
+                return;
+            }
+            
+            let html = '';
+            let total = 0;
+            
+            currentOrder.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <div class="order-item">
+                        <span>${item.name} x${item.quantity}</span>
+                        <span>NPR ${itemTotal}</span>
+                    </div>
+                `;
+            });
+            
+            orderDisplay.innerHTML = html;
+            totalDisplay.innerHTML = `<div class="order-item">
+                <span><strong>Total</strong></span>
+                <span><strong>NPR ${total}</strong></span>
+            </div>`;
+        }
+
+        // Kitchen functions
+        function sendToKitchen() {
+            if (!selectedTable || currentOrder.length === 0) {
+                alert('Please select a table and add items!');
+                return;
+            }
+            
+            const data = getData();
+            const table = data.tables.find(t => t.number === selectedTable);
+            
+            // Update table status
+            table.status = 'occupied';
+            table.order = [...currentOrder];
+            table.total = currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            table.startTime = new Date().toISOString();
+            
+            // Create kitchen order
+            const orderId = Date.now();
+            const kitchenOrder = {
+                id: orderId,
+                tableNumber: selectedTable,
+                items: currentOrder,
+                status: 'pending',
+                timestamp: new Date().toISOString()
+            };
+            
+            data.orders.push(kitchenOrder);
+            
+            // Update stock
+            currentOrder.forEach(item => {
+                const menuItem = data.menu.find(m => m.id === item.id);
+                if (menuItem) {
+                    menuItem.stock -= item.quantity;
+                    if (menuItem.stock < 0) menuItem.stock = 0;
+                }
+            });
+            
+            saveData(data);
+            
+            // Trigger kitchen alert
+            triggerKitchenAlert();
+            
+            // Reset current order
+            currentOrder = [];
+            clearTableSelection();
+            loadTables();
+            alert('Order sent to kitchen!');
+        }
+
+        function triggerKitchenAlert() {
+            // Create audio context for beep sound
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            
+            // Beep pattern
+            oscillator.start();
+            setTimeout(() => {
+                oscillator.stop();
+                setTimeout(() => {
+                    const oscillator2 = audioContext.createOscillator();
+                    const gainNode2 = audioContext.createGain();
+                    
+                    oscillator2.connect(gainNode2);
+                    gainNode2.connect(audioContext.destination);
+                    
+                    oscillator2.frequency.value = 800;
+                    oscillator2.type = 'sine';
+                    gainNode2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    
+                    oscillator2.start();
+                    setTimeout(() => oscillator2.stop(), 500);
+                }, 200);
+            }, 500);
+        }
+
+        function loadKitchenOrders() {
+            const data = getData();
+            const pendingOrders = data.orders.filter(order => order.status === 'pending');
+            const kitchenOrdersDiv = document.getElementById('kitchen-orders');
+            
+            if (pendingOrders.length === 0) {
+                kitchenOrdersDiv.innerHTML = '<p>No pending orders</p>';
+                return;
+            }
+            
+            let html = '';
+            pendingOrders.forEach(order => {
+                html += `
+                    <div class="order-display" style="margin: 10px 0;">
+                        <h3>Table ${order.tableNumber} - Order #${order.id}</h3>
+                        ${order.items.map(item => `
+                            <div class="order-item">
+                                <span>${item.name} x${item.quantity}</span>
+                                <span>NPR ${item.price * item.quantity}</span>
+                            </div>
+                        `).join('')}
+                        <button class="btn btn-success" onclick="markOrderComplete(${order.id})">Mark Complete</button>
+                    </div>
+                `;
+            });
+            
+            kitchenOrdersDiv.innerHTML = html;
+        }
+
+        function markOrderComplete(orderId) {
+            const data = getData();
+            const order = data.orders.find(o => o.id === orderId);
+            if (order) {
+                order.status = 'completed';
+                saveData(data);
+                loadKitchenOrders();
+            }
+        }
+
+        // Admin functions
+        function loadAdminDashboard() {
+            const data = getData();
+            
+            // Calculate today's sales
+            const today = new Date().toISOString().split('T')[0];
+            const todaySales = data.sales
+                .filter(sale => sale.date === today)
+                .reduce((sum, sale) => sum + sale.total, 0);
+            
+            // Count active tables
+            const activeTables = data.tables.filter(t => t.status === 'occupied').length;
+            
+            // Calculate stock value
+            const stockValue = data.menu.reduce((sum, item) => sum + (item.price * item.stock), 0);
+            
+            // Calculate pending dues
+            const pendingDues = data.dueHolders.reduce((sum, holder) => sum + holder.balanceDue, 0);
+            
+            // Update dashboard
+            document.getElementById('today-sales').textContent = `NPR ${todaySales}`;
+            document.getElementById('active-tables').textContent = activeTables;
+            document.getElementById('stock-value').textContent = `NPR ${stockValue}`;
+            document.getElementById('pending-dues').textContent = `NPR ${pendingDues}`;
+            
+            // Load tables for admin view
+            loadAdminTables();
+        }
+
+        function loadAdminTables() {
+            const data = getData();
+            const tablesGrid = document.getElementById('admin-tables-grid');
+            tablesGrid.innerHTML = '';
+            
+            data.tables.forEach(table => {
+                const tableCard = document.createElement('div');
+                tableCard.className = `table-card ${table.status}`;
+                let details = '';
+                
+                if (table.status === 'occupied') {
+                    details = `
+                        <div>Total: NPR ${table.total}</div>
+                        <div>Items: ${table.order.length}</div>
+                        <div>Time: ${table.startTime ? new Date(table.startTime).toLocaleTimeString() : ''}</div>
+                    `;
+                }
+                
+                tableCard.innerHTML = `
+                    <div class="table-number">${table.number}</div>
+                    <div class="table-status status-${table.status}">${table.status}</div>
+                    ${details}
+                `;
+                
+                if (table.status === 'occupied') {
+                    tableCard.onclick = () => showTableDetails(table.number);
+                }
+                
+                tablesGrid.appendChild(tableCard);
+            });
+        }
+
+        function showTableDetails(tableNumber) {
+            const data = getData();
+            const table = data.tables.find(t => t.number === tableNumber);
+            
+            if (table && table.status === 'occupied') {
+                alert(`Table ${tableNumber} Details:\n
+                    Total: NPR ${table.total}\n
+                    Items: ${table.order.map(item => `${item.name} x${item.quantity}`).join(', ')}\n
+                    Start Time: ${new Date(table.startTime).toLocaleString()}`);
+            }
+        }
+
+        // Modal functions
+        function showModal(modalName) {
+            document.getElementById(`${modalName}-modal`).classList.add('active');
+            
+            switch(modalName) {
+                case 'settle-bill':
+                    loadSettleBillModal();
+                    break;
+            }
+        }
+
+        function hideModal(modalName) {
+            document.getElementById(`${modalName}-modal`).classList.remove('active');
+        }
+
+        function loadSettleBillModal() {
+            const data = getData();
+            const occupiedTables = data.tables.filter(t => t.status === 'occupied');
+            const settleTableSelect = document.getElementById('settle-table');
+            
+            settleTableSelect.innerHTML = occupiedTables
+                .map(table => `<option value="${table.number}">Table ${table.number} - NPR ${table.total}</option>`)
+                .join('');
+            
+            if (occupiedTables.length > 0) {
+                updateBillDetails(occupiedTables[0].number);
+            }
+        }
+
+        function updateBillDetails(tableNumber) {
+            const data = getData();
+            const table = data.tables.find(t => t.number === parseInt(tableNumber));
+            
+            if (table) {
+                document.getElementById('bill-details').innerHTML = `
+                    <div class="order-display" style="margin: 10px 0;">
+                        <h4>Table ${table.number} Bill</h4>
+                        ${table.order.map(item => `
+                            <div class="order-item">
+                                <span>${item.name} x${item.quantity}</span>
+                                <span>NPR ${item.price * item.quantity}</span>
+                            </div>
+                        `).join('')}
+                        <div class="order-item">
+                            <span><strong>Total</strong></span>
+                            <span><strong>NPR ${table.total}</strong></span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        let paymentBreakdown = {
+            cash: 0,
+            card: 0,
+            fonepay: 0,
+            credit: 0
+        };
+
+        function addPayment(method) {
+            const total = getCurrentBillTotal();
+            const remaining = total - Object.values(paymentBreakdown).reduce((a, b) => a + b, 0);
+            
+            if (remaining > 0) {
+                paymentBreakdown[method] = remaining;
+                updatePaymentDisplay();
+            }
+        }
+
+        function updatePaymentDisplay() {
+            const total = getCurrentBillTotal();
+            const paid = Object.values(paymentBreakdown).reduce((a, b) => a + b, 0);
+            const remaining = total - paid;
+            
+            document.getElementById('payment-breakdown').innerHTML = `
+                <div class="order-display" style="margin: 10px 0;">
+                    <h4>Payment Breakdown</h4>
+                    ${Object.entries(paymentBreakdown).filter(([_, amount]) => amount > 0).map(([method, amount]) => `
+                        <div class="order-item">
+                            <span>${method.toUpperCase()}</span>
+                            <span>NPR ${amount}</span>
+                        </div>
+                    `).join('')}
+                    <div class="order-item">
+                        <span>Total Paid</span>
+                        <span>NPR ${paid}</span>
+                    </div>
+                    <div class="order-item">
+                        <span>Remaining</span>
+                        <span>NPR ${remaining}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCurrentBillTotal() {
+            const tableNumber = document.getElementById('settle-table').value;
+            const data = getData();
+            const table = data.tables.find(t => t.number === parseInt(tableNumber));
+            return table ? table.total : 0;
+        }
+
+        function finalizeSettlement() {
+            const tableNumber = parseInt(document.getElementById('settle-table').value);
+            const data = getData();
+            const table = data.tables.find(t => t.number === tableNumber);
+            
+            if (!table) return;
+            
+            // Record sale
+            const sale = {
+                id: Date.now(),
+                tableNumber: tableNumber,
+                total: table.total,
+                paymentBreakdown: {...paymentBreakdown},
+                items: table.order,
+                date: new Date().toISOString().split('T')[0],
+                timestamp: new Date().toISOString()
+            };
+            
+            data.sales.push(sale);
+            
+            // Handle credit payments
+            if (paymentBreakdown.credit > 0) {
+                const dueHolderName = prompt('Enter due holder name:');
+                if (dueHolderName) {
+                    let dueHolder = data.dueHolders.find(d => d.name === dueHolderName);
+                    if (!dueHolder) {
+                        dueHolder = {
+                            id: Date.now(),
+                            name: dueHolderName,
+                            totalDue: paymentBreakdown.credit,
+                            paid: 0,
+                            balanceDue: paymentBreakdown.credit,
+                            history: []
+                        };
+                        data.dueHolders.push(dueHolder);
+                    } else {
+                        dueHolder.totalDue += paymentBreakdown.credit;
+                        dueHolder.balanceDue += paymentBreakdown.credit;
+                    }
+                    
+                    dueHolder.history.push({
+                        date: new Date().toISOString(),
+                        amount: paymentBreakdown.credit,
+                        type: 'new'
+                    });
+                }
+            }
+            
+            // Reset table
+            table.status = 'available';
+            table.order = [];
+            table.total = 0;
+            table.startTime = null;
+            
+            // Reset payment breakdown
+            paymentBreakdown = { cash: 0, card: 0, fonepay: 0, credit: 0 };
+            
+            saveData(data);
+            hideModal('settle-bill');
+            loadAdminDashboard();
+            alert('Bill settled successfully!');
+        }
+
+        // Reports functions
+        function loadReports() {
+            const period = document.getElementById('report-period').value;
+            const data = getData();
+            const today = new Date().toISOString().split('T')[0];
+            
+            let reportData;
+            
+            switch(period) {
+                case 'daily':
+                    reportData = data.sales.filter(s => s.date === today);
+                    break;
+                case 'yesterday':
+                    const yesterday = new Date();
+                    yesterday.setDate(yesterday.getDate() - 1);
+                    const yesterdayStr = yesterday.toISOString().split('T')[0];
+                    reportData = data.sales.filter(s => s.date === yesterdayStr);
+                    break;
+                case 'monthly':
+                    const currentMonth = today.substring(0, 7);
+                    reportData = data.sales.filter(s => s.date.startsWith(currentMonth));
+                    break;
+                case 'yearly':
+                    const currentYear = today.substring(0, 4);
+                    reportData = data.sales.filter(s => s.date.startsWith(currentYear));
+                    break;
+            }
+            
+            displayReports(reportData, period);
+        }
+
+        function displayReports(salesData, period) {
+            const total = salesData.reduce((sum, sale) => sum + sale.total, 0);
+            const totalOrders = salesData.length;
+            const avgOrder = totalOrders > 0 ? total / totalOrders : 0;
+            
+            let html = `
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-title">Total ${period.charAt(0).toUpperCase() + period.slice(1)} Sales</div>
+                        <div class="card-value">NPR ${total}</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">Total Orders</div>
+                        <div class="card-value">${totalOrders}</div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-title">Average Order Value</div>
+                        <div class="card-value">NPR ${avgOrder.toFixed(2)}</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px;">Detailed Transactions</h3>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Table</th>
+                            <th>Total</th>
+                            <th>Payment Methods</th>
+                            <th>Items</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            salesData.forEach(sale => {
+                html += `
+                    <tr>
+                        <td>${sale.date}</td>
+                        <td>${sale.tableNumber}</td>
+                        <td>NPR ${sale.total}</td>
+                        <td>${Object.entries(sale.paymentBreakdown)
+                            .filter(([_, amt]) => amt > 0)
+                            .map(([method, amt]) => `${method}: NPR ${amt}`)
+                            .join('<br>')}</td>
+                        <td>${sale.items.map(i => `${i.name} x${i.quantity}`).join('<br>')}</td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            
+            document.getElementById('reports-content').innerHTML = html;
+        }
+
+        // Initialize application
+        window.onload = function() {
+            initializeData();
+            showScreen('waiter');
+            
+            // Play startup sound
+            setTimeout(() => {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 600;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                
+                oscillator.start();
+                setTimeout(() => oscillator.stop(), 300);
+            }, 500);
+            
+            // Auto-refresh kitchen display every 10 seconds
+            setInterval(() => {
+                if (document.getElementById('kitchen-screen').classList.contains('active')) {
+                    loadKitchenOrders();
+                }
+                if (document.getElementById('admin-screen').classList.contains('active')) {
+                    loadAdminDashboard();
+                }
+            }, 10000);
+        };
+
+        // Additional helper functions
+        function modifyOrder() {
+            if (!selectedTable || currentOrder.length === 0) {
+                alert('No order to modify!');
+                return;
+            }
+            
+            let modification = prompt('Enter modification (add/remove item or change quantity):\nFormat: itemName, quantity\nUse negative to remove');
+            
+            // Implementation would parse the modification and update currentOrder
+            // This is a simplified version
+            alert('Modification feature would be implemented here');
+        }
+
+        function showSpecialOrderModal() {
+            const specialItem = prompt('Enter special item name:');
+            if (specialItem) {
+                const price = prompt('Enter price in NPR:');
+                if (price) {
+                    currentOrder.push({
+                        id: Date.now(),
+                        name: `[SPECIAL] ${specialItem}`,
+                        price: parseFloat(price),
+                        quantity: 1,
+                        isSpecial: true
+                    });
+                    loadCurrentOrder();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
